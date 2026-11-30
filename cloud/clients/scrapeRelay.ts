@@ -2,7 +2,8 @@ import got from 'got'
 
 // Some cinema sites block requests from AWS, where the scrapers Lambda runs
 // (Cloudflare for Filmhuis Breda and Heerenstraattheater, Kinepolis' firewall
-// for Cinerama, a 503 on most film pages for Filmtheater Hilversum) but accept a home IP. Those pages are fetched through a small
+// for Cinerama, a 503 on most film pages for Filmtheater Hilversum and some for
+// Filmhuis Lumen) but accept a home IP. Those pages are fetched through a small
 // relay on the maintainer's home server ("teatree"), which is reached through
 // a public URL (behind Pangolin) and a token. The token is sent twice: as HTTP
 // basic auth, which Pangolin checks at the edge, and in X-Relay-Token, which
@@ -19,6 +20,7 @@ export const RELAYED_HOSTS = new Set([
   'kinepolisweb-programmation.kinepolis.com',
   'www.chasse.nl',
   'filmtheaterhilversum.nl',
+  'filmhuis-lumen.nl',
 ])
 
 // Username of the HTTP basic auth that Pangolin checks; the password is the token
@@ -73,6 +75,34 @@ export const relayGet = async (
     url: response.url,
     body: response.body,
   }
+}
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+// The statuses a site answers when it is busy or throttling, and that often
+// pass a moment later
+const RETRY_STATUSES = new Set([429, 503])
+
+// relayGet, and again after a pause when the site answered 429 or 503: those
+// came back for Filmtheater Hilversum and Filmhuis Lumen on most film pages of
+// a run. The last response is returned, whatever its status.
+export const relayGetWithRetry = async (
+  url: string,
+  headers: Record<string, string> = {},
+  { retries = 2, delayMs = 2_000 } = {},
+) => {
+  let response = await relayGet(url, headers)
+
+  for (
+    let attempt = 1;
+    attempt <= retries && RETRY_STATUSES.has(response.statusCode);
+    attempt++
+  ) {
+    await sleep(delayMs * attempt)
+    response = await relayGet(url, headers)
+  }
+
+  return response
 }
 
 export const relayJson = async <T>(

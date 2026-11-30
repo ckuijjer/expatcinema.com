@@ -4,7 +4,7 @@ import { type Driver } from 'x-ray-crawler'
 import { Logger } from '@aws-lambda-powertools/logger'
 
 import { logErrorHook, logNonOkResponseHook } from './clients/gotHooks'
-import { relayGet, shouldRelay } from './clients/scrapeRelay'
+import { relayGetWithRetry, shouldRelay } from './clients/scrapeRelay'
 import { logger as defaultLogger } from './powertools'
 import { normalizeWhitespace, trim } from './scrapers/utils/xrayFilters'
 
@@ -48,7 +48,7 @@ const createGotDriver =
     if (shouldRelay(String(url))) {
       const log = logger ?? defaultLogger
 
-      relayGet(String(url), { 'user-agent': USER_AGENT })
+      relayGetWithRetry(String(url), { 'user-agent': USER_AGENT })
         .then((response) => {
           if (response.statusCode >= 400) {
             log.warn(

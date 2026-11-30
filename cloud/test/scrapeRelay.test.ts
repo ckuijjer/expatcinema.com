@@ -49,6 +49,7 @@ describe('scrape relay client', () => {
       'https://www.heerenstraattheater.nl/subtitlesunday',
       'https://kinepolisweb-programmation.kinepolis.com/api/Programmation/NL/NL/WWW/Cinema/Cinerama',
       'https://WWW.FILMHUISBREDA.NL/x',
+      'https://filmhuis-lumen.nl/films/behemoth/',
     ])('is true for a relayed host: %s', async (url) => {
       configure()
       const { shouldRelay } = await load()
@@ -117,6 +118,86 @@ describe('scrape relay client', () => {
       await expect(relayGet('https://www.filmhuisbreda.nl/x')).rejects.toThrow(
         'not configured',
       )
+    })
+  })
+
+  describe('relayGetWithRetry', () => {
+    const answers = (...statuses: number[]) => {
+      for (const status of statuses) {
+        post.mockReturnValueOnce({
+          json: jest
+            .fn()
+            .mockResolvedValue({ status, url: 'https://x', body: `${status}` }),
+        })
+      }
+    }
+
+    test('asks once when the site answers', async () => {
+      configure()
+      answers(200)
+      const { relayGetWithRetry } = await load()
+
+      const result = await relayGetWithRetry(
+        'https://filmhuis-lumen.nl/x',
+        {},
+        {
+          delayMs: 0,
+        },
+      )
+
+      expect(post).toHaveBeenCalledTimes(1)
+      expect(result.statusCode).toBe(200)
+    })
+
+    test('asks again after a 503, and returns the answer that follows', async () => {
+      configure()
+      answers(503, 429, 200)
+      const { relayGetWithRetry } = await load()
+
+      const result = await relayGetWithRetry(
+        'https://filmhuis-lumen.nl/x',
+        {},
+        {
+          delayMs: 0,
+        },
+      )
+
+      expect(post).toHaveBeenCalledTimes(3)
+      expect(result.statusCode).toBe(200)
+    })
+
+    test('gives the last 503 after the retries', async () => {
+      configure()
+      answers(503, 503, 503, 200)
+      const { relayGetWithRetry } = await load()
+
+      const result = await relayGetWithRetry(
+        'https://filmhuis-lumen.nl/x',
+        {},
+        {
+          delayMs: 0,
+        },
+      )
+
+      expect(post).toHaveBeenCalledTimes(3)
+      expect(result.statusCode).toBe(503)
+    })
+
+    test('does not ask again after a 404', async () => {
+      configure()
+      answers(404)
+      const { relayGetWithRetry } = await load()
+
+      const result = await relayGetWithRetry(
+        'https://filmhuis-lumen.nl/x',
+        {},
+        {
+          delayMs: 0,
+        },
+      )
+
+      expect(post).toHaveBeenCalledTimes(1)
+      expect(result.statusCode).toBe(404)
     })
   })
 

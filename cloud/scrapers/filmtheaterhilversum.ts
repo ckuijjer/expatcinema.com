@@ -182,8 +182,9 @@ const extractFromMainPage = async (): Promise<Screening[]> => {
   const screenings = await extractScreeningsFromPages(
     movies.filter(({ title, url }) => title && url),
     extractFromMoviePage,
-    // the pages go through the relay, which allows 10 requests at a time
-    { logger, url: ({ url }) => url, concurrency: 5 },
+    // the pages go through the relay, and the site answers 503 to a burst of
+    // requests, so a few at a time
+    { logger, url: ({ url }) => url, concurrency: 2 },
   )
 
   return makeScreeningsUniqueAndSorted(screenings)
