@@ -15,7 +15,16 @@ const logger = parentLogger.createChild({
   },
 })
 
-const xray = createXray({ logger })
+// A metadata paragraph is '<strong>Title<br />by Director<br />2023, Country,
+// 27 minutes, English subtitles</strong>'; x-ray's plain text extraction
+// drops <br> without adding a space, so 'Director2023' loses the word
+// boundary the title and year regexes below rely on.
+export const htmlParagraphToText = (value: unknown) =>
+  typeof value === 'string'
+    ? value.replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '')
+    : value
+
+const xray = createXray({ logger, filters: { htmlParagraphToText } })
 
 const BASE_URL = 'https://worm.org'
 const SEARCH_TERM = 'subtitle'
@@ -141,7 +150,7 @@ const extractFromProductionPage = async ({
     dateText: '.agenda-single-meta__date | normalizeWhitespace | trim',
     startText: '.agenda-single-meta__start | normalizeWhitespace | trim',
     detailParagraphs: xray('.single-container__content__other p', [
-      ' | normalizeWhitespace | trim',
+      '@html | htmlParagraphToText | normalizeWhitespace | trim',
     ]),
   })
 
