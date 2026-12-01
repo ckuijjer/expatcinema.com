@@ -168,6 +168,19 @@ const rawOverrides: ManualTitleOverrideInput[] = [
     note: "Rialto's page and TMDB (listed there as Five Fingers of Death) agree on the director (Cheng Chang-ho / Jeong Chang-hwa) and the synopsis (a martial arts student trained by a master to defeat a rival in a tournament); a plain TMDB search for 'King Boxer' finds no matching 1972 Hong Kong film under that title.",
     addedAt: '2026-11-24',
   },
+  {
+    title: 'The White Snake Enchantress',
+    year: 1958,
+    tmdbId: 64777,
+    note: "Kino's page and TMDB (listed there as Panda and the Magic Serpent) agree on the director (Taiji Yabushita) and the runtime (79 vs 1h19m); a plain TMDB search for 'The White Snake Enchantress' finds no candidate.",
+    addedAt: '2026-12-01',
+  },
+  {
+    title: "Fiction & Science: I'm Still Here",
+    tmdbId: 1000837,
+    note: "Rialto VU's \"Fiction & Science\" is a strand name, not part of the film's title. The page and TMDB agree on the director (Walter Salles) and the synopsis (Eunice Paiva's husband disappears under Brazil's military dictatorship); a plain TMDB search for the full scraped title finds no candidate.",
+    addedAt: '2026-12-01',
+  },
 ]
 
 export const manualTitleOverrides: ManualTitleOverride[] = rawOverrides.map(

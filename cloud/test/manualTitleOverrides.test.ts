@@ -155,3 +155,19 @@ describe('King Boxer - Rumble in Hong Kong', () => {
     ).toBe(21964)
   })
 })
+
+describe('The White Snake Enchantress', () => {
+  test("is Taiji Yabushita's 1958 film, listed on TMDB as Panda and the Magic Serpent", () => {
+    expect(
+      getManualTitleOverride('The White Snake Enchantress', 1958)?.tmdbId,
+    ).toBe(64777)
+  })
+})
+
+describe("Fiction & Science: I'm Still Here", () => {
+  test("is Walter Salles' I'm Still Here (Ainda Estou Aqui), not just the VU strand name", () => {
+    expect(
+      getManualTitleOverride("Fiction & Science: I'm Still Here")?.tmdbId,
+    ).toBe(1000837)
+  })
+})
