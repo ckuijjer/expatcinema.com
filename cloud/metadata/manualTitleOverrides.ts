@@ -176,9 +176,9 @@ const rawOverrides: ManualTitleOverrideInput[] = [
     addedAt: '2026-12-01',
   },
   {
-    title: "Fiction & Science: I'm Still Here",
+    title: "I'm Still Here",
     tmdbId: 1000837,
-    note: "Rialto VU's \"Fiction & Science\" is a strand name, not part of the film's title. The page and TMDB agree on the director (Walter Salles) and the synopsis (Eunice Paiva's husband disappears under Brazil's military dictatorship); a plain TMDB search for the full scraped title finds no candidate.",
+    note: "Rialto VU scrapes this as \"Fiction & Science: I'm Still Here\" (\"Fiction & Science\" is the VU discussion-strand name, now stripped by extractEvent.ts); the page and TMDB agree on the director (Walter Salles) and the synopsis (Eunice Paiva's husband disappears under Brazil's military dictatorship). Without this, the bare title is ambiguous: TMDB lists over 30 films called 'I'm Still Here', including a well-known 2010 Joaquin Phoenix mockumentary, and this screening has no year to disambiguate with.",
     addedAt: '2026-12-01',
   },
 ]

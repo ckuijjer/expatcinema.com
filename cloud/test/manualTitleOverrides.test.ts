@@ -164,10 +164,10 @@ describe('The White Snake Enchantress', () => {
   })
 })
 
-describe("Fiction & Science: I'm Still Here", () => {
-  test("is Walter Salles' I'm Still Here (Ainda Estou Aqui), not just the VU strand name", () => {
-    expect(
-      getManualTitleOverride("Fiction & Science: I'm Still Here")?.tmdbId,
-    ).toBe(1000837)
+describe("I'm Still Here", () => {
+  // Rialto VU's "Fiction & Science: " prefix is stripped by extractEvent.ts
+  // before this title reaches the resolver
+  test("is Walter Salles' Ainda Estou Aqui, not one of the other 30+ TMDB films called 'I'm Still Here'", () => {
+    expect(getManualTitleOverride("I'm Still Here")?.tmdbId).toBe(1000837)
   })
 })
