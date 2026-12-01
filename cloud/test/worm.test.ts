@@ -1,4 +1,8 @@
-import { onlyOnAgenda, parseTitleAndYear } from '../scrapers/worm'
+import {
+  htmlParagraphToText,
+  onlyOnAgenda,
+  parseTitleAndYear,
+} from '../scrapers/worm'
 
 const production = (slug: string) => ({
   id: 1,
@@ -55,5 +59,30 @@ describe('worm parseTitleAndYear', () => {
       title: 'La Cosa En La Niebla Aka the Thing in the Fog',
       year: 2025,
     })
+  })
+
+  // a multi-film production page, the only film with 'by <director><br />year,
+  // country...' as one <strong> paragraph, e.g. BEAUTY + PITY: WHOLESOME SHORTS
+  test('extracts the single subtitled film from a programme whose metadata used <br> instead of spaces', () => {
+    const paragraph = htmlParagraphToText(
+      '<strong>The Secret Garden<br />by Nour Ouayda<br />2023, Lebanon, 27 minutes, Arabic with English subtitles</strong>',
+    ) as string
+
+    expect(parseTitleAndYear(page(paragraph))).toEqual({
+      title: 'The Secret Garden',
+      year: 2023,
+    })
+  })
+})
+
+describe('worm htmlParagraphToText', () => {
+  test('turns <br> into a space instead of dropping it, so words keep a boundary', () => {
+    expect(
+      htmlParagraphToText(
+        '<strong>The Secret Garden<br />by Nour Ouayda<br />2023, Lebanon, 27 minutes, Arabic with English subtitles</strong>',
+      ),
+    ).toBe(
+      'The Secret Garden by Nour Ouayda 2023, Lebanon, 27 minutes, Arabic with English subtitles',
+    )
   })
 })
