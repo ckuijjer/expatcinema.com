@@ -158,6 +158,8 @@ const extractFromMoviePage = async ({
   )
 }
 
+const PAUSE_BETWEEN_PAGES_MS = 1_000
+
 const extractFromMainPage = async (): Promise<Screening[]> => {
   const html = await got(PROGRAMME_URL, {
     timeout: { request: 30_000 },
@@ -181,10 +183,20 @@ const extractFromMainPage = async (): Promise<Screening[]> => {
 
   const screenings = await extractScreeningsFromPages(
     movies.filter(({ title, url }) => title && url),
-    extractFromMoviePage,
-    // the pages go through the relay, and the site answers 503 to a burst of
-    // requests, so a few at a time
-    { logger, url: ({ url }) => url, concurrency: 2 },
+    // One page at a time, with a pause after each: the site answers 503 to
+    // every request for about a minute once it gets some 60 in 20 seconds
+    // (seen on 2026-12-02, a retry after a few seconds does not get past it),
+    // and none of 75 pages at one per second
+    async (movie) => {
+      try {
+        return await extractFromMoviePage(movie)
+      } finally {
+        await new Promise((resolve) =>
+          setTimeout(resolve, PAUSE_BETWEEN_PAGES_MS),
+        )
+      }
+    },
+    { logger, url: ({ url }) => url, concurrency: 1 },
   )
 
   return makeScreeningsUniqueAndSorted(screenings)
