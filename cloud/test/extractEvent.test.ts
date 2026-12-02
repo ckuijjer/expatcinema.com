@@ -19,6 +19,11 @@ describe('extractEvent', () => {
       'Foo',
       'Palestine Cinema Days',
     ],
+    [
+      "Fiction & Science: I'm Still Here",
+      "I'm Still Here",
+      'Fiction & Science',
+    ],
     ['Construction Site | AFFR on Tour', 'Construction Site', 'AFFR on Tour'],
     ['Foo | Cinemasia26', 'Foo', 'Cinemasia'],
     [

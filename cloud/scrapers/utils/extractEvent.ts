@@ -18,6 +18,8 @@ const EVENTS: { name: string; pattern: RegExp }[] = [
   { name: 'Cinema Mythologica', pattern: /^Cinema Mythologica:\s+/i },
   { name: 'Film & Food', pattern: /^Film & Food:\s+/i },
   { name: 'Filmcollege', pattern: /^Filmcollege:\s+/i },
+  // Rialto VU: a VU researcher presents and discusses a film of their choice
+  { name: 'Fiction & Science', pattern: /^Fiction & Science:\s+/i },
   { name: 'Framed X Kaboom Anime', pattern: /^Framed X Kaboom Anime:\s+/i },
   { name: 'Docs', pattern: /^Docs:\s+/i },
   { name: 'Kitkatclub', pattern: /^Kitkatclub:\s+/i },
