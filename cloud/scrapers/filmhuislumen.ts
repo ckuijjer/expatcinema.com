@@ -15,7 +15,11 @@ const logger = parentLogger.createChild({
   },
 })
 
+// One page a second: the relay logged 33 503s among 109 requests in a few
+// seconds on 2026-12-07, as Filmtheater Hilversum did
 const xray = createXray({
+  concurrency: 1,
+  throttle: [1, 1000],
   filters: {
     cleanTitle: (value) =>
       typeof value === 'string'
@@ -181,7 +185,7 @@ const extractFromMainPage = async () => {
   const screenings: Screening[] = await extractScreeningsFromPages(
     scrapeResult,
     extractFromMoviePage,
-    { logger, url: ({ url }) => url },
+    { logger, url: ({ url }) => url, concurrency: 1 },
   )
 
   logger.debug('screenings found', { screenings })

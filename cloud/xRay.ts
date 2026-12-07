@@ -85,12 +85,19 @@ type CreateXrayOptions = Partial<Xray.Options> & {
   logger?: Logger
   // Send the cookies a site sets back to it, for the requests of this xray
   cookies?: boolean
+  // At most `requests` requests per `ms` milliseconds, for sites that answer
+  // 503 once they get too many (default: 10 per 300 ms)
+  throttle?: [requests: number, ms: number]
+  // Requests in flight at once (default: 10)
+  concurrency?: number
 }
 
 export const createXray = ({
   logger,
   filters,
   cookies = false,
+  throttle = [10, 300],
+  concurrency = 10,
 }: CreateXrayOptions = {}) =>
   Xray({
     filters: {
@@ -99,6 +106,6 @@ export const createXray = ({
       ...filters,
     },
   })
-    .concurrency(10)
-    .throttle(10, 300)
+    .concurrency(concurrency)
+    .throttle(...throttle)
     .driver(createGotDriver(logger, cookies ? createCookieJar() : undefined))
