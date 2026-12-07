@@ -7,7 +7,6 @@ import { extractYearFromTitle } from './utils/extractYearFromTitle'
 import { guessYear } from './utils/guessYear'
 import { makeScreeningsUniqueAndSorted } from './utils/makeScreeningsUniqueAndSorted'
 import { removeYearSuffix } from './utils/removeYearSuffix'
-import { pauseAfter } from './utils/pauseAfter'
 import { extractScreeningsFromPages } from './utils/extractScreeningsFromPages'
 import { shortMonthToNumberDutch } from './utils/monthToNumber'
 import { cleanDirector } from './utils/cleanDirector'
@@ -20,7 +19,10 @@ const logger = parentLogger.createChild({
   },
 })
 
-const xray = createXray({ logger })
+// One page a second: the site answers 503 to every request for about a minute
+// once it gets some 60 in 20 seconds (seen on 2026-12-02, a retry after a few
+// seconds does not get past it), and none of 75 pages at one per second
+const xray = createXray({ logger, concurrency: 1, throttle: [1, 1000] })
 
 const PROGRAMME_URL =
   'https://filmtheaterhilversum.nl/wp-content/plugins/raadhuis-filmtheater/controllers/filter.php?day=full'
@@ -159,8 +161,6 @@ const extractFromMoviePage = async ({
   )
 }
 
-const PAUSE_BETWEEN_PAGES_MS = 1_000
-
 const extractFromMainPage = async (): Promise<Screening[]> => {
   const html = await got(PROGRAMME_URL, {
     timeout: { request: 30_000 },
@@ -184,11 +184,7 @@ const extractFromMainPage = async (): Promise<Screening[]> => {
 
   const screenings = await extractScreeningsFromPages(
     movies.filter(({ title, url }) => title && url),
-    // One page at a time, with a pause after each: the site answers 503 to
-    // every request for about a minute once it gets some 60 in 20 seconds
-    // (seen on 2026-12-02, a retry after a few seconds does not get past it),
-    // and none of 75 pages at one per second
-    pauseAfter(PAUSE_BETWEEN_PAGES_MS, extractFromMoviePage),
+    extractFromMoviePage,
     { logger, url: ({ url }) => url, concurrency: 1 },
   )
 

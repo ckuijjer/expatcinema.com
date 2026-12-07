@@ -2,7 +2,6 @@ import { DateTime } from 'luxon'
 
 import { logger as parentLogger } from '../powertools'
 import { Screening } from '../types'
-import { pauseAfter } from './utils/pauseAfter'
 import { extractScreeningsFromPages } from './utils/extractScreeningsFromPages'
 import { makeScreeningsUniqueAndSorted } from './utils/makeScreeningsUniqueAndSorted'
 import { fullMonthToNumberDutch } from './utils/monthToNumber'
@@ -16,7 +15,11 @@ const logger = parentLogger.createChild({
   },
 })
 
+// One page a second: the relay logged 33 503s among 109 requests in a few
+// seconds on 2026-12-07, as Filmtheater Hilversum did
 const xray = createXray({
+  concurrency: 1,
+  throttle: [1, 1000],
   filters: {
     cleanTitle: (value) =>
       typeof value === 'string'
@@ -142,8 +145,6 @@ const extractFromMoviePage = async ({
   return screenings
 }
 
-const PAUSE_BETWEEN_PAGES_MS = 1_000
-
 const extractFromMainPage = async () => {
   // The english-expat page lists films tagged with reeksen-english / reeksen-expat-cinema
   const englishScrapeResult: XRayFromMainPage[] = await xray(
@@ -183,9 +184,7 @@ const extractFromMainPage = async () => {
 
   const screenings: Screening[] = await extractScreeningsFromPages(
     scrapeResult,
-    // One page at a time, a second apart: the relay logged 33 503s among 109
-    // requests in a few seconds on 2026-12-07, as Filmtheater Hilversum did
-    pauseAfter(PAUSE_BETWEEN_PAGES_MS, extractFromMoviePage),
+    extractFromMoviePage,
     { logger, url: ({ url }) => url, concurrency: 1 },
   )
 
