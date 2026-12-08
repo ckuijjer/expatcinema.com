@@ -8,6 +8,7 @@ import { removeYearSuffix } from './utils/removeYearSuffix'
 import { cleanDirector } from './utils/cleanDirector'
 import { extractAnniversaryNote } from './utils/extractNotes'
 import { titleCase } from './utils/titleCase'
+import { extractScreeningsFromPages } from './utils/extractScreeningsFromPages'
 import { createXray } from '../xRay'
 
 const logger = parentLogger.createChild({
@@ -18,14 +19,17 @@ const logger = parentLogger.createChild({
 
 const xray = createXray({ logger })
 
-type XRayResult = {
+type XRayFromMainPage = {
   url: string
   title: string
   date: string
   time: string
-  location: string
-  tags: string
   director?: string
+}
+
+type XRayFromMoviePage = {
+  label: string
+  value: string
 }
 
 const parseScreeningDate = (date: string, time: string) => {
@@ -60,18 +64,41 @@ const extractYearFromUrl = (url: string) => {
   return year ? Number(year) : undefined
 }
 
-// De Sien marks English-subtitled screenings with the "English No Problem"
-// selection and/or an "| Eng subs" title suffix. The data-genre "englishsubs"
-// marker it used before is kept as a fallback.
-const hasEnglishSubtitles = ({ title, tags, location }: XRayResult) =>
-  Boolean(
-    tags?.toLowerCase().includes('englishsubs') ||
-    location?.toLowerCase().includes('english no problem') ||
-    ENGLISH_SUBS_TITLE_SUFFIX.test(title ?? ''),
-  )
+// The "English No Problem" selection is also on films that are shown without
+// English subtitles (Die Hard has Dutch ones, Demolition Man none), so only an
+// explicit mention counts: the "ondertiteling" field of the film page, e.g.
+// 'English' or 'Engels', or an "| Eng subs" title suffix.
+export const hasEnglishSubtitles = (title: string, subtitles = '') =>
+  /eng/i.test(subtitles) || ENGLISH_SUBS_TITLE_SUFFIX.test(title)
+
+const extractFromMoviePage = async (
+  group: XRayFromMainPage[],
+): Promise<Screening[]> => {
+  const [{ url }] = group
+
+  // e.g. [{ label: 'regie', value: 'John McTiernan' }, { label: 'ondertiteling', value: 'Nederlands' }]
+  const info: XRayFromMoviePage[] = await xray(url, '.movie-info li', [
+    {
+      label: 'small | normalizeWhitespace | trim',
+      value: 'big | normalizeWhitespace | trim',
+    },
+  ])
+  const subtitles = info.find(({ label }) => label === 'ondertiteling')?.value
+
+  return group
+    .filter(({ title }) => hasEnglishSubtitles(title, subtitles))
+    .map(({ title, date, time, director }) => ({
+      ...parseTitle(title),
+      year: extractYearFromTitle(title) ?? extractYearFromUrl(url),
+      director: cleanDirector(director),
+      url,
+      cinema: 'De Sien',
+      date: parseScreeningDate(date, time),
+    }))
+}
 
 const extractFromMainPage = async (): Promise<Screening[]> => {
-  const results: XRayResult[] = await xray(
+  const results: XRayFromMainPage[] = await xray(
     'https://desienfilm.nl/films?filter=englishsubs&datum=alle-tijden',
     'a.item.element',
     [
@@ -80,25 +107,24 @@ const extractFromMainPage = async (): Promise<Screening[]> => {
         title: 'h2 | normalizeWhitespace | trim',
         date: '@data-date',
         time: '.cont .date | normalizeWhitespace | trim',
-        location: '.special | normalizeWhitespace | trim',
         director: '.info .regie | normalizeWhitespace | trim',
-        tags: '@data-genre',
       },
     ],
   )
 
   logger.debug('main page', { results })
 
-  const screenings = results
-    .filter(hasEnglishSubtitles)
-    .map(({ title, url, date, time, director }) => ({
-      ...parseTitle(title),
-      year: extractYearFromTitle(title) ?? extractYearFromUrl(url),
-      director: cleanDirector(director),
-      url,
-      cinema: 'De Sien',
-      date: parseScreeningDate(date, time),
-    }))
+  // The listing doesn't say which screenings have English subtitles, so every
+  // film's own page is fetched; the screenings of a film share that page
+  const groups = Object.values(
+    Object.groupBy(results, ({ url }) => url),
+  ) as XRayFromMainPage[][]
+
+  const screenings = await extractScreeningsFromPages(
+    groups,
+    extractFromMoviePage,
+    { logger, url: ([{ url }]) => url },
+  )
 
   return makeScreeningsUniqueAndSorted(screenings)
 }
