@@ -72,19 +72,19 @@ export const extractDirector = (html: string) =>
     )?.[1],
   )
 
-const extractTitle = (html: string) => {
+export const extractTitle = (html: string) => {
   const title = html.match(
     /<li class="breadcrum-item current">([^<]*)<\/li>/,
   )?.[1]
   if (!title) return undefined
   // Drop series prefixes and add-ons, e.g. "Expat Meetup: Coward",
   // "Filmclub Sunset Boelelaan: Palestine 36", "(Un)Doing Justice: Kneecap",
-  // "Digger + introduction", "De Manager + nagesprek". Only known series
-  // prefixes: real titles can contain a colon too.
+  // "Special: Youri", "Digger + introduction", "De Manager + nagesprek". Only
+  // known series prefixes: real titles can contain a colon too.
   return titleCase(
     decode(title)
       .replace(
-        /^(expat meetup|filmclub [^:]+|\(un\)doing justice|voorpremi[eè]re|sneak preview):\s*/i,
+        /^(expat meetup|filmclub [^:]+|\(un\)doing justice|voorpremi[eè]re|sneak preview|special):\s*/i,
         '',
       )
       .replace(/\s+\+\s+.*$/, '')
