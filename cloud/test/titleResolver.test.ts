@@ -30,6 +30,15 @@ describe('titleResolver', () => {
     expect(stripTitleNoise('Hard Boiled (4K Restoration)')).toBe('Hard Boiled')
   })
 
+  test('strips a live music or score note in brackets', () => {
+    expect(
+      stripTitleNoise(
+        'The Cabinet of Dr. Caligari (with Live Score by Bjørk Semey, Carlos Ayuso and Marcus Wärnheim)',
+      ),
+    ).toBe('The Cabinet of Dr. Caligari')
+    expect(stripTitleNoise('Metropolis (Live Music)')).toBe('Metropolis')
+  })
+
   test('strips part markers and double-bill suffixes to a single canonical title', () => {
     expect(stripTitleNoise('1900 (Novecento) – Part One')).toBe(
       '1900 (Novecento)',
