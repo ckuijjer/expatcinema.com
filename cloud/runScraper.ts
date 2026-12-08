@@ -7,6 +7,12 @@
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
+import { Settings } from 'luxon'
+
+// Like scrapers/index.ts does for the Lambda, which runs as UTC: without it a
+// machine that isn't in Europe/Amsterdam (a cloud agent, CI) parses times an hour off
+Settings.defaultZone = 'Europe/Amsterdam'
+
 const file = process.argv[2]
 
 if (!file) {
