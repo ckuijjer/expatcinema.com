@@ -299,6 +299,7 @@ Write code that looks like the code around it. When in doubt, look at these smal
 - Don't copy the same option object or logic into a second place; put it in one constant or helper.
 - No commented-out code and no leftover debug calls. Use `logger.debug` for intermediate data.
 - Avoid `any`; type xray results with a `type XRayFrom...` like the other scrapers.
+- To go easy on a site that answers 503 or 429 to a burst, pass `throttle: [1, 1000]` and `concurrency: 1` to `createXray` (x-ray's own options), as `filmhuislumen.ts` and `filmtheaterhilversum.ts` do. Don't add your own sleeps, pause wrappers or `pMap` concurrency for it, and don't retry with a short backoff: the block lasts about a minute.
 
 ### Comments
 
