@@ -18,6 +18,7 @@ const NOISE_PATTERNS = [
   /\bq\s*&\s*a\b/gi,
   /\bintroduction\b/gi,
   /\bwith\s+introduction\b/gi,
+  /\blive\s+(?:music|score)\b/gi, // e.g. "(with Live Score by ...)"
   /\benglish\s+subtitles?\b/gi,
   /\bengels\s+ondertiteld\b/gi,
   /\ben\s+subs?\b/gi,
