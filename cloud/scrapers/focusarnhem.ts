@@ -15,7 +15,7 @@ const logger = parentLogger.createChild({
 // focusarnhem.nl is a Next.js front end on a WordPress backend with
 // WPGraphQL (the same setup as lumiere.nl, but selling tickets through
 // Ticketlab). Focus lists its English-subtitled screenings (Expat Cinema,
-// Wednesdays) as separate movies titled "English subs: <film>", each with
+// Wednesdays) as separate movies titled "English subtitles: <film>", each with
 // its own performances. Movies exist once per language (NL and EN), sharing
 // the same performance ids.
 const GRAPHQL_URL = 'https://backend.focusarnhem.nl/wp/graphql'
@@ -96,12 +96,17 @@ const fetchAllMovies = async () => {
   return movies
 }
 
-const ENGLISH_SUBS_TITLE_PREFIX = /^(english subs|expat cinema):\s*/i
+// e.g. 'English subtitles: Violette' (until 2026-12-10 'English subs: ...')
+export const ENGLISH_SUBS_TITLE_PREFIX =
+  /^(english subs|english subtitles|expat cinema):\s*/i
 
-// Not used by Focus today, but accept a per-screening tag too, as Lumière does
-const hasEnglishSubtitlesTag = ({ tags }: FocusPerformance) =>
+// Focus tags the performance of such a movie 'eng subs'; Lumière uses the
+// same kind of tag
+export const hasEnglishSubtitlesTag = ({
+  tags,
+}: Pick<FocusPerformance, 'tags'>) =>
   (tags ?? []).some(({ name }) =>
-    /engels ondertiteld|english subtitles|english subs/i.test(name),
+    /engels ondertiteld|english subtitles|english subs|eng subs/i.test(name),
   )
 
 const extractFromMainPage = async (): Promise<Screening[]> => {
