@@ -1,4 +1,5 @@
 import { DateTime } from 'luxon'
+import Xray from 'x-ray'
 
 import { logger as parentLogger } from '../powertools'
 import { Screening } from '../types'
@@ -8,7 +9,8 @@ import { extractScreeningsFromPages } from './utils/extractScreeningsFromPages'
 import { splitTime } from './utils/splitTime'
 import { cleanDirector } from './utils/cleanDirector'
 import { titleCase } from './utils/titleCase'
-import { createXray } from '../xRay'
+import xRayPuppeteer from '../xRayPuppeteer'
+import { normalizeWhitespace, trim } from './utils/xrayFilters'
 
 const logger = parentLogger.createChild({
   persistentLogAttributes: {
@@ -16,9 +18,29 @@ const logger = parentLogger.createChild({
   },
 })
 
-// natlab.nl sends a visitor without a cookie / -> /csq/ -> / in a loop (a CDN
-// gate that sets a token cookie), so it needs the cookies sent back
-const xray = createXray({ logger, cookies: true })
+// natlab.nl is behind Bunny Shield, which answers a plain request (got, curl,
+// also from a home connection) and headless Chromium with its default
+// 'HeadlessChrome' user agent with a 403 "Establishing a secure connection..."
+// JS challenge (from 2026-12-07; before that a CDN gate that sent / -> /csq/ ->
+// / in a loop until it got its token cookie back). Chromium with a regular
+// Chrome user agent gets through, as it does for chasse.nl.
+const xray = Xray({ filters: { trim, normalizeWhitespace } })
+  .driver(
+    xRayPuppeteer({
+      logger,
+      hideHeadlessUserAgent: true,
+      // The page can still be the challenge when it has loaded (it was for 24
+      // of 36 pages on 2026-12-15); wait until the real page replaces it
+      interactWithPage: async (page) => {
+        await page.waitForFunction(
+          "!document.title.startsWith('Establishing a secure connection')",
+          { timeout: 30_000 },
+        )
+      },
+      waitForOptions: { timeout: 60_000, waitUntil: 'networkidle2' },
+    }),
+  )
+  .concurrency(1)
 
 type XRayFromMainPage = {
   url: string
@@ -45,7 +67,7 @@ export const cleanTitle = (title: string) =>
       .replace(/^K-Wave \| /i, '') // 'K-Wave | Train to Busan'
       .replace(/ \| K-Wave$/i, '')
       .replace(/ \(English Subs\)$/i, '')
-      .replace(/ \[Eng Subs\]$/i, ''),
+      .replace(/ \[Eng? Subs\]$/i, ''), // 'Burning [Eng Subs]', 'De Wereld in Eindhoven [En Subs]'
   )
 
 // The details list the year of the film, e.g. <dt>Jaar</dt><dd>2016</dd>
@@ -61,7 +83,7 @@ export const parseYear = (metadata: Record<string, string | undefined>) => {
 }
 
 // A film is tagged English either via the "Ondertiteling" detail, the
-// ENGELSE ONDERTITELING genre, or a "[Eng Subs]" marker in the title (e.g.
+// ENGELSE ONDERTITELING genre, or a "[Eng Subs]" / "[En Subs]" marker in the title (e.g.
 // 'Naza [ENG SUBS]')
 export const hasEnglishSubtitles = (movie: {
   title: string
@@ -70,7 +92,7 @@ export const hasEnglishSubtitles = (movie: {
 }) =>
   movie.metadata.Ondertiteling?.includes('Engels') ||
   movie.genres.includes('ENGELSE ONDERTITELING') ||
-  /\[Eng Subs\]/i.test(movie.title)
+  /\[Eng? Subs\]/i.test(movie.title)
 
 const extractFromMoviePage = async ({
   url,
@@ -92,6 +114,13 @@ const extractFromMoviePage = async ({
   })) as NatlabMoviePage
 
   logger.debug('movie page', { scrapeResult })
+
+  // A page that Bunny Shield blocked has no title, and would otherwise count
+  // as a film without English subtitles
+  if (!scrapeResult.title) {
+    logger.warn('movie page without a title, maybe blocked', { url })
+    return []
+  }
 
   // example
   // {"title":"The Zone of Interest | Expat Cinema","screenings":[{"date":"zo 14 apr","times":["14:30"]}]}}
