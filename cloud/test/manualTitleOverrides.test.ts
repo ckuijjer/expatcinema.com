@@ -171,3 +171,22 @@ describe("I'm Still Here", () => {
     expect(getManualTitleOverride("I'm Still Here")?.tmdbId).toBe(1000837)
   })
 })
+
+describe('cult club presents: Army of Darkness', () => {
+  test("is Sam Raimi's Army of Darkness (1992)", () => {
+    expect(
+      getManualTitleOverride('cult club presents: Army of Darkness')?.tmdbId,
+    ).toBe(766)
+  })
+})
+
+describe('Cinema Dérive - the Suspended Step of the Stork', () => {
+  test("is Theo Angelopoulos' To meteoro vima tou pelargou (1991)", () => {
+    expect(
+      getManualTitleOverride(
+        'Cinema Dérive - the Suspended Step of the Stork',
+        1991,
+      )?.tmdbId,
+    ).toBe(47432)
+  })
+})
