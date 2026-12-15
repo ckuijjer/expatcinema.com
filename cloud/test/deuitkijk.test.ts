@@ -11,6 +11,14 @@ describe('deuitkijk', () => {
     test('strips the Klassieker programme prefix', () => {
       expect(cleanTitle('Klassieker: Tampopo')).toBe('Tampopo')
     })
+
+    test('strips the Uitkijk x <partner> collaboration prefix', () => {
+      expect(
+        cleanTitle(
+          'Uitkijk x Simulacrum | WR: Mysteries of the Organism (1971)',
+        ),
+      ).toBe('Wr: Mysteries of the Organism')
+    })
   })
 
   describe('hasEnglishSubtitles', () => {
