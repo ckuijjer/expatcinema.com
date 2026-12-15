@@ -69,6 +69,7 @@ export const cleanTitle = (title: string) =>
       .replace(/^Film070 Presents:/i, '') // Remove the Film070 guest-programme prefix
       .replace(/^Fight the Power:/i, '') // Remove the Fight the Power programme prefix
       .replace(/^HoFF\s*\|\s*/i, '') // 'HoFF | Soumsoum, The Night of the Stars (2026)' -> 'Soumsoum, The Night of the Stars (2026)'
+      .replace(/^Uitkijk x .*?\|\s*/i, '') // 'Uitkijk x Simulacrum | WR: Mysteries of the Organism (1971)' -> 'WR: Mysteries of the Organism (1971)'
       .replace(/\s+incl\.\s+introduction$/i, '') // Remove trailing introduction labels
       .replace(/(?:\s*\([^)]*\))+$/g, '') // Remove one or more trailing parenthetical labels like years or subtitle markers
       .replace(/\s*\|\s*.* X De Uitkijk$/i, '') // Remove the trailing collaboration suffix
