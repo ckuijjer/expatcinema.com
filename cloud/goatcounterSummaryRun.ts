@@ -10,8 +10,17 @@ const get = async (path: string, token: string): Promise<any> => {
     headers: { Authorization: `Bearer ${token}` },
   })
   if (!response.ok) {
-    const body = await response.text()
-    throw new Error(`${path}: ${response.status} ${body.slice(0, 200)}`)
+    // An HTML error page (a 404 seen from the weekly audit's sandbox on
+    // 2026-12-08 and 12-15, while the same request works from teatree) says
+    // little in its first 200 characters, so also show who answered it
+    const body = (await response.text()).replace(/\s+/g, ' ')
+    const title = body.match(/<title>(.*?)<\/title>/i)?.[1]
+    const headers = ['content-type', 'server', 'via']
+      .map((name) => `${name}: ${response.headers.get(name) ?? '-'}`)
+      .join(', ')
+    throw new Error(
+      `${SITE}/api/v0${path}: ${response.status} (${headers}) ${title ?? body.slice(0, 200)}`,
+    )
   }
   // the API allows 4 requests per second
   await new Promise((resolve) => setTimeout(resolve, 300))
