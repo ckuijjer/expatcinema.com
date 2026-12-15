@@ -68,6 +68,26 @@ describe('hasEnglishSubtitles', () => {
 
   // https://www.natlab.nl/nl/programma/naza-eng-subs-5jcy (2026-10-20): "Naza
   // [ENG SUBS]" with "Ondertiteling" still "Nederlands" on the page itself
+  test('from a "[En Subs]" marker in the title', () => {
+    expect(
+      hasEnglishSubtitles({
+        title: 'De Wereld in Eindhoven [En Subs]',
+        genres: ['FILM'],
+        metadata: { Ondertiteling: 'Nederlands' },
+      }),
+    ).toBe(true)
+  })
+
+  test('not from the "NO DUTCH REQUIRED" genre alone', () => {
+    expect(
+      hasEnglishSubtitles({
+        title: 'Club Kid',
+        genres: ['FILM', 'NO DUTCH REQUIRED'],
+        metadata: { Ondertiteling: 'Nederlands' },
+      }),
+    ).toBe(false)
+  })
+
   test('from a "[Eng Subs]" marker in the title, any case', () => {
     expect(
       hasEnglishSubtitles({
@@ -99,6 +119,7 @@ describe('cleanTitle', () => {
     ],
     ['Burning (English Subs)', 'Burning'],
     ['Burning [Eng Subs]', 'Burning'],
+    ['De Wereld in Eindhoven [En Subs]', 'De Wereld in Eindhoven'],
     ['Burning', 'Burning'],
   ])('turns %s into %s', (title, expected) => {
     expect(cleanTitle(title)).toBe(expected)
