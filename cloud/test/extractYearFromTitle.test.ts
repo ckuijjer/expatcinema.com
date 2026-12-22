@@ -16,4 +16,16 @@ describe('extractYearFromTitle', () => {
   test('does not treat non-parenthetical title numbers as a release year', () => {
     expect(extractYearFromTitle('1900 (Novecento) – Part One')).toBeUndefined()
   })
+
+  test('does not treat a re-release edition label as the release year', () => {
+    expect(
+      extractYearFromTitle("Buddha's Lost Children (2026 Editie)"),
+    ).toBeUndefined()
+  })
+
+  test('does not treat an edition label as the release year (English)', () => {
+    expect(
+      extractYearFromTitle('Die Hard (2026 Anniversary Edition)'),
+    ).toBeUndefined()
+  })
 })
