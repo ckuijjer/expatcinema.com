@@ -190,3 +190,28 @@ describe('Cinema Dérive - the Suspended Step of the Stork', () => {
     ).toBe(47432)
   })
 })
+
+describe('Lgbtq+ Preview: La Bola Negra', () => {
+  test("is Javier Ambrossi and Javier Calvo's La bola negra (2026)", () => {
+    expect(
+      getManualTitleOverride('Lgbtq+ Preview: La Bola Negra')?.tmdbId,
+    ).toBe(1422041)
+  })
+})
+
+describe('Mtm on Tour: 80 Angry Journalists', () => {
+  test('is the 2026 documentary 80 dühös újságíró', () => {
+    expect(
+      getManualTitleOverride('Mtm on Tour: 80 Angry Journalists')?.tmdbId,
+    ).toBe(1621588)
+  })
+})
+
+describe('Knit Cinema: Portrait De La Jeune Fille En Feu', () => {
+  test("is Céline Sciamma's Portrait de la jeune fille en feu (2019)", () => {
+    expect(
+      getManualTitleOverride('Knit Cinema: Portrait De La Jeune Fille En Feu')
+        ?.tmdbId,
+    ).toBe(531428)
+  })
+})
