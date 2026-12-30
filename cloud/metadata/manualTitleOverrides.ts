@@ -194,6 +194,24 @@ const rawOverrides: ManualTitleOverrideInput[] = [
     note: "Ventilator Cinema's page and TMDB agree on the director (Theo Angelopoulos), the year (1991) and the original title (Το μετέωρο βήμα του πελαργού / To meteoro vima tou pelargou); the page's 'Cinema Dérive -' strand-name prefix keeps the bare title from being tried.",
     addedAt: '2026-12-15',
   },
+  {
+    title: 'Lgbtq+ Preview: La Bola Negra',
+    tmdbId: 1422041,
+    note: "Cinecenter's page and TMDB agree on the year (2026) and the synopsis (Spain's Oscar entry, with Penélope Cruz and Glenn Close, winner of Best Director at Cannes and the audience award at Toronto and San Sebastián); the page's 'Lgbtq+ Preview:' strand-name prefix keeps the bare title from being tried.",
+    addedAt: '2026-12-29',
+  },
+  {
+    title: 'Mtm on Tour: 80 Angry Journalists',
+    tmdbId: 1621588,
+    note: "Rialto VU's page and TMDB agree on the year (2026) and the synopsis (war correspondent András Földes and colleagues leave Index.hu after Orbán's government takes it over, and start Telex.hu); the page's 'Mtm on Tour:' strand-name prefix keeps the bare title from being tried.",
+    addedAt: '2026-12-29',
+  },
+  {
+    title: 'Knit Cinema: Portrait De La Jeune Fille En Feu',
+    tmdbId: 531428,
+    note: "De Sien's page and TMDB agree on the director (Céline Sciamma), the year (2019) and the original title (Portrait de la jeune fille en feu); the page's 'Knit Cinema:' strand-name prefix keeps the bare title from being tried.",
+    addedAt: '2026-12-29',
+  },
 ]
 
 export const manualTitleOverrides: ManualTitleOverride[] = rawOverrides.map(
