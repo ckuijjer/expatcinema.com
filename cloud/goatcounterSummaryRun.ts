@@ -5,26 +5,38 @@ import { type Hit, summarise } from './goatcounterSummary'
 
 const SITE = 'https://expatcinema.goatcounter.com'
 
+// GoatCounter's edge cache sometimes answers a valid request with its HTML
+// error page: a 404 seen from the weekly audit's sandbox on 2026-12-08 and
+// 12-15, and from teatree on 2026-12-30, where the same request worked a
+// minute later. So ask again a few times before giving up.
+const ATTEMPTS = 4
+
 const get = async (path: string, token: string): Promise<any> => {
-  const response = await fetch(`${SITE}/api/v0${path}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  })
-  if (!response.ok) {
-    // An HTML error page (a 404 seen from the weekly audit's sandbox on
-    // 2026-12-08 and 12-15, while the same request works from teatree) says
-    // little in its first 200 characters, so also show who answered it
+  for (let attempt = 1; ; attempt++) {
+    const response = await fetch(`${SITE}/api/v0${path}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+    if (response.ok) {
+      // the API allows 4 requests per second
+      await new Promise((resolve) => setTimeout(resolve, 300))
+      return response.json()
+    }
+
+    // An HTML error page says little in its first 200 characters, so also
+    // show who answered it
     const body = (await response.text()).replace(/\s+/g, ' ')
     const title = body.match(/<title>(.*?)<\/title>/i)?.[1]
     const headers = ['content-type', 'server', 'via']
       .map((name) => `${name}: ${response.headers.get(name) ?? '-'}`)
       .join(', ')
-    throw new Error(
-      `${SITE}/api/v0${path}: ${response.status} (${headers}) ${title ?? body.slice(0, 200)}`,
-    )
+    const message = `${SITE}/api/v0${path}: ${response.status} (${headers}) ${title ?? body.slice(0, 200)}`
+
+    // a 401 or 403 means a wrong token, which asking again won't fix
+    const retryable = response.status === 404 || response.status >= 500
+    if (!retryable || attempt === ATTEMPTS) throw new Error(message)
+    console.error(`${message}, trying again (${attempt}/${ATTEMPTS - 1})`)
+    await new Promise((resolve) => setTimeout(resolve, 1000 * attempt))
   }
-  // the API allows 4 requests per second
-  await new Promise((resolve) => setTimeout(resolve, 300))
-  return response.json()
 }
 
 const run = async () => {
