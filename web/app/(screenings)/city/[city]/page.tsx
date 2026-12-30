@@ -3,6 +3,7 @@ import { Suspense } from 'react'
 
 import { App } from '../../../../components/App'
 import { JsonLd } from '../../../../components/JsonLd'
+import { CityIntro } from '../../../../components/LocationIntro'
 import cities from '../../../../data/city.json'
 import { getCity } from '../../../../utils/getCity'
 import { getScreenings } from '../../../../utils/getScreenings'
@@ -57,6 +58,8 @@ export default async function CityPage({
           name: getCity(city)?.name ?? city,
         })}
       />
+      {/* also outside the Suspense, to be in the HTML for search engines */}
+      <CityIntro citySlug={city} />
       <Suspense>
         <App screenings={screenings} currentCity={city} />
       </Suspense>

@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import React from 'react'
+import React, { Suspense } from 'react'
 
 import { css } from 'styled-system/css'
 
@@ -56,7 +56,9 @@ export const About = () => {
   return (
     <>
       <Layout backgroundColor="var(--palette-purple-600)">
-        <NavigationBar showSearch={false} />
+        <Suspense>
+          <NavigationBar showSearch={false} />
+        </Suspense>
       </Layout>
       <Layout as="main">
         <PageTitle>About</PageTitle>

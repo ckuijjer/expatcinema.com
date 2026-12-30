@@ -6,6 +6,7 @@ import { css } from 'styled-system/css'
 import { App } from '../../../../../../components/App'
 import { CinemaTitle } from '../../../../../../components/CinemaTitle'
 import { JsonLd } from '../../../../../../components/JsonLd'
+import { CinemaIntro } from '../../../../../../components/LocationIntro'
 import { Layout } from '../../../../../../components/Layout'
 import cinemas from '../../../../../../data/cinema.json'
 import { getCinema } from '../../../../../../utils/getCinema'
@@ -78,14 +79,20 @@ export default async function CinemaPage({
           ]}
         />
       ) : null}
-      <Suspense>
-        {cinemaData ? (
+      {/* the title and the intro are outside the Suspense (only the listing
+          is rendered in the browser), so that they are in the HTML for
+          search engines */}
+      {cinemaData ? (
+        <>
           <Layout>
             <div className={titleWrapStyle}>
               <CinemaTitle cinema={cinemaData} />
             </div>
           </Layout>
-        ) : null}
+          <CinemaIntro citySlug={city} cinemaSlug={cinema} />
+        </>
+      ) : null}
+      <Suspense>
         <App
           screenings={screenings}
           currentCity={city}

@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import { Suspense } from 'react'
 
 import { About } from '../../components/About'
 import { defaultDescription } from '../../utils/seoMetadata'
@@ -12,9 +11,7 @@ export const metadata: Metadata = {
 }
 
 export default function AboutPage() {
-  return (
-    <Suspense>
-      <About />
-    </Suspense>
-  )
+  // the About page itself is rendered on the server: only its navigation bar
+  // needs the browser, and has a Suspense of its own
+  return <About />
 }
